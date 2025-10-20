@@ -61,3 +61,39 @@ resource "aws_nat_gateway" "nat" {
 resource "aws_eip" "nat" {
   domain = "vpc"
 }
+
+resource "aws_route_table" "public" {
+  vpc_id = aws_vpc.main.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.igw.id
+  }
+
+  route {
+    cidr_block = var.main_network
+    gateway_id = "local"
+  }
+  tags = {
+    Name    = "${var.project_name}-${var.project_env}-publicRT"
+    project = var.project_name
+    env     = var.project_env
+  }
+}
+
+
+resource "aws_route_table" "private" {
+  vpc_id = aws_vpc.main.id
+
+  route {
+    cidr_block = var.main_network
+    gateway_id = "local"
+  }
+
+  tags = {
+    Name    = "${var.project_name}-${var.project_env}-privateRT"
+    project = var.project_name
+    env     = var.project_env
+  }
+}
+
