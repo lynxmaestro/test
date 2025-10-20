@@ -20,4 +20,27 @@ resource "aws_internet_gateway" "igw" {
   }
 }
 
+resource "aws_subnet" "public1" {
+  count                   = 3
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = cidrsubnet(var.main_network, 3, count.index)
+  availability_zone       = data.aws_availability_zones.available.names[count.index]
+  map_public_ip_on_launch = true
+  tags = {
+    Name    = "${var.project_name}-${var.project_env}-public-${count.index + 1}"
+    project = var.project_name
+    env     = var.project_env
+  }
+}
 
+resource "aws_subnet" "private" {
+  count             = 3
+  vpc_id            = aws_vpc.main.id
+  cidr_block        = cidrsubnet(var.main_network, 3, "${count.index + 3}")
+  availability_zone = data.aws_availability_zones.available.names[count.index]
+  tags = {
+    Name    = "${var.project_name}-${var.project_env}-private-${count.index + 1}"
+    project = var.project_name
+    env     = var.project_env
+  }
+}
